@@ -1,0 +1,4 @@
+{
+  "API_BASE_URL": "https://api.vsolvehub.dev/v1",
+  "ENABLE_MOCK_AUTH": "true"
+}
