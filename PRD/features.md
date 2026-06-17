@@ -2,6 +2,14 @@
 
 > **Version:** 1.0 | **Last Updated:** June 2026  
 > Features organized by priority. Each spec includes description, acceptance criteria, edge cases, and API touch-points.
+>
+> 🚦 **Phase 1 scope (v1.4 — `conventions.md` D-27):** direct booking of workers only —
+> the **auto-dispatch engine** (D-20: `job_assignments`, server-authoritative 30s timer,
+> ranked waves, `NO_WORKER_FOUND` handling) is the core Phase-1 feature and **replaces the
+> admin lead-assignment in F-007** (now a read-only Dispatch Monitor + exception
+> force-assign). Features for non-dispatch archetypes (staffing, rental, property, events),
+> the Inbox-Pull mechanic, and the Partner Web Portal are **Phase 2**. Where a spec below
+> says "admin assigns," read "the dispatch engine offers."
 
 ---
 

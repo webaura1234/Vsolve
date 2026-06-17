@@ -87,14 +87,21 @@ Admin Panel
 - Dropdown to manually update status (with confirmation)
 - Status history timeline (all changes with actor + timestamp)
 
-**Worker Assignment Section:**
-- 'Assign Worker' button → opens side panel
-- Worker filter: skill match (auto-filtered) + ONLINE status
-- Worker cards: photo, name, rating, distance from customer, last active
-- 'Assign' button on worker card → sends FCM push + starts 30s timer
-- Real-time: 'Waiting for worker response (22 seconds remaining)'
-- On accept: 'Worker accepted! Customer notified.' green toast
-- On decline/timeout: 'Worker declined. Reassign.' with worker list visible again
+**Dispatch Monitor (read-only — no manual assignment):**
+
+> Per `conventions.md` D-20, the platform **auto-dispatches**; admins do NOT assign
+> workers. This panel is for **visibility and exception handling only.**
+
+- Live dispatch state for the booking: `SEARCHING` (wave N of M), `ASSIGNED`, or
+  `NO_WORKER_FOUND`
+- Offer history (read-only): which workers were offered, who declined/expired/accepted,
+  timestamps — sourced from `job_assignments`
+- Eligible-pool size indicator ("4 workers online & eligible in this area")
+- **Force-Assign (exception only):** enabled for MANAGER/SUPER_ADMIN **after** a booking
+  hits `NO_WORKER_FOUND` or stays `SEARCHING` past a threshold. Picking a worker here is
+  logged as a manual override with reason — a tracked exception, not the default path.
+- **Why no auto-dispatch happened** diagnostics (no online workers / skill gap / out of
+  area) so ops can fix supply, not micro-assign jobs.
 
 **Communication Section:**
 - 'Send WhatsApp' button → opens pre-filled template selector

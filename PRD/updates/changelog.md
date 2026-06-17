@@ -5,6 +5,102 @@
 
 ---
 
+## [1.4.0] — June 17, 2026 — Phase 1 Scope Lock: Direct Worker Booking Only
+
+**Scope lock.** Phase 1 ships **only the direct booking of workers** (dispatch / Captain
+mode, Archetypes A & B). Everything needing the Partner Web Portal or Inbox-Pull
+(staffing, rental, property, events) is **Phase 2**.
+
+**New decision:** **D-27 — Phasing.** Phase 1 = Archetypes A/B, CAPTAIN provider only,
+Push-Dispatch, categories 1/2/3/4/6(transport·wash)/10. Phase 2 = C/D/E/F + Provider App
+modes 2–5 + Partner Web Portal + Inbox-Pull. Phase-2 schema is *designed* now but not
+built.
+
+**Full rewrites (as requested):**
+- `user_flow.md` — rewritten end-to-end around Phase-1 direct booking: Dispatch Engine
+  (F-DE), Customer Direct Booking (F-01) + Crew (F-01b), Captain Onboarding (F-02) &
+  30s Acceptance (F-03), Tracking (F-04), Web Onboarding (F-05), Admin Operations
+  **without assignment** (F-06). Phase-2 archetypes summarised, not detailed.
+- `user_stories.md` — rewritten: Customer (direct booking), Captain/Provider (dispatch),
+  Admin (monitoring/verification/disputes). **Old admin-assignment story US-A003 removed**;
+  new US-A002 Dispatch Monitor. Phase-2 stories moved to a clearly-marked backlog.
+
+**Phasing propagated to:** `conventions.md` D-22 table, `service_catalog.md` summary,
+`overview.md` Phase 1/2 roadmap, `apps/provider_app.md` (Captain = Phase 1, rest Phase 2),
+`features.md` (dispatch engine = core P0; archetype/portal features Phase 2).
+
+**Still mechanical (not design):** the React Native → Flutter sweep across `base.md` /
+`apps/customer_app.md` / `integrations.md` code samples.
+
+---
+
+## [1.3.0] — June 17, 2026 — Provider Model (Adaptive Provider App)
+
+**Supply-side redesign.** "Worker App" generalised to one **adaptive Provider App** with
+five modes, because a captain, a maid, a rental business, a PG host, and an event studio
+supply in fundamentally different ways.
+
+**New canonical decisions (`conventions.md`):**
+- **D-24 — Provider Model.** One app, five `provider_type`s (CAPTAIN, PROFESSIONAL,
+  RENTAL_VENDOR, PROPERTY_HOST, EVENT_VENDOR); shared spine, different home/mode.
+- **D-25 — Lead Routing.** Two mechanics: **Push-Dispatch** (30s, system-picks — A/B) vs
+  **Inbox-Pull** (hours SLA, customer-picks *their* item/listing/studio — D/E/F + picked C).
+  New `provider_requests` inbox model (analog of `job_assignments`).
+- **D-26 — Partner Web Portal** (`partner.vsolvehub.com`) for inventory/listing-heavy
+  vendors, plus per-type verification / availability / earnings.
+
+**New / updated docs:**
+- `apps/provider_app.md` — **new** adaptive Provider App spec (5 modes + web portal).
+- `apps/worker_app.md` — banner: now "Captain mode"; Flutter.
+- `data_models.md` §25–30 — `providers`, `vendor_profiles`, `rental_items`,
+  `property_listings`, `provider_requests`, `provider_blackout_dates`; `bookings` gains
+  `archetype`, `provider_id`, item/listing FKs, `headcount`; `enquiry_details` →
+  `archetype_details`.
+
+**Answer to the open question:** providers *do* log in and get leads — but Captains get
+**auto-dispatched 30s offers**, while Rental/Property/Event providers get an **inbox of
+requests for the specific product the customer picked**, managed against their
+inventory/listing/calendar (the "portal to track their products").
+
+---
+
+## [1.2.0] — June 17, 2026 — Direct-Booking Pivot + Catalog Expansion
+
+**Architecture pivot + scope expansion.** Removed the admin from the assignment loop
+(Rapido-style direct booking with auto-dispatch) and expanded the catalog to an
+11-category super-app.
+
+**New canonical decisions (`conventions.md`):**
+- **D-20 — Direct Booking, No Admin Assignment.** Customers book directly; the platform
+  **auto-dispatches** to eligible verified workers via the `job_assignments` 30s engine.
+  New dispatch status flow `PENDING_VERIFICATION → SEARCHING → ASSIGNED → … → COMPLETED`
+  (+`NO_WORKER_FOUND`). Admin role redefined to monitoring/verification/disputes/finance.
+- **D-21 — Booking Archetypes (A–F).** 6 booking models (Dispatch, Crew, Staffing,
+  Rental, Property, Quote); each category maps to one; non-dispatch archetypes have their
+  own status sets. Supersedes the binary D-12 split.
+- **D-22 — Master Catalog Scope.** 10 core categories (phased internally) + Tutors &
+  Classes (Phase 2). New 1,000-ID-block ranges.
+- **D-23 — Mobile Stack = Flutter** (supersedes React Native/Expo).
+
+**Rewritten / updated docs:**
+- `business_docs/service_catalog.md` — full rewrite to 11 categories with archetype tags,
+  sub-categories, representative services, ID ranges, and a catalog→archetype→flow map.
+- `user_flow.md` — new authoritative "Direct Booking & Archetype Flows" section
+  (dispatch engine + 6 archetype flows); F-04 marked **superseded**, F-03 trigger updated.
+- `apps/admin_panel.md` — assignment panel replaced with a read-only **Dispatch Monitor**
+  + exception-only force-assign.
+- `overview.md` — scope updated to 11 categories + direct booking; auto-matching moved
+  from out-of-scope to **core**; mobility/health/professional verticals deferred.
+
+**Still to propagate (next):** `user_stories.md` (replace admin-assignment stories US-A003
+with auto-dispatch + add archetype C/D/E/F stories), `features.md` (dispatch engine
+feature; archetype features), `data_models.md` (`bookings.archetype`, new
+`rental_items`/`property_listings`/`staffing_engagements` models, dispatch statuses),
+and the RN→Flutter reconciliation across `base.md` / `apps/customer_app.md` /
+`apps/worker_app.md` / `integrations.md`.
+
+---
+
 ## [1.1.0] — June 17, 2026 — PRD Hardening Audit
 
 **Production-readiness audit.** Resolved load-bearing contradictions and filled missing

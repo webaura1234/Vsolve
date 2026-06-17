@@ -3,6 +3,12 @@
 > **Version:** 1.0 | **Last Updated:** June 2026  
 > Flutter 3.x (Dart 3) — Android + iOS  
 > **Inspired by:** Rapido Captain App · Uber Driver App · UrbanClap Partner App
+>
+> 🔄 **v1.2 — This is now "Captain mode" of the adaptive Provider App** (`apps/provider_app.md`,
+> `conventions.md` D-24). It covers `CAPTAIN` providers (archetypes A/B, push-dispatch). The
+> other provider types (Professional, Rental Vendor, Property Host, Event Vendor) use
+> different modes + the Partner Web Portal — see `provider_app.md`. Stack is **Flutter** (D-23),
+> not React Native; "React Native/Expo" references below are superseded.
 
 ---
 

@@ -177,26 +177,29 @@ We are building the **Urban Company for Tier 2/3 India** — with the trust infr
 
 ## 7. Product Scope
 
-### Phase 1 — Foundation (Months 1–3)
-**Goal:** MVP live, first 200 bookings, 100 verified workers
+### Phase 1 — Direct Worker Booking (Months 1–3)
+**Goal:** MVP live, first 200 bookings, 100 verified captains.
+**Scope = direct booking of workers only** — dispatch model (Captain mode, Archetypes
+A & B). Categories 1, 2, 3, 4, 6 (transport/wash), 10. See `conventions.md` D-27.
 
 | Component | Scope |
 |-----------|-------|
-| Web App | All 8 category pages, service detail, booking form, OTP, confirm, track, FAQ, gallery, about, contact |
-| Admin Panel | Lead dashboard, worker verification queue, worker management, basic content management |
-| Worker App | Registration, document upload, verification flow, ONLINE toggle, job alerts, job flow, earnings |
-| Customer App | Browse, book, track, profile, push notifications |
-| Integrations | WhatsApp API (click-to-chat + templates), SMS OTP, FCM push, Google Maps embed, GA4 |
-| SEO | Sitemap, robots.txt, schema markup, meta tags on all pages |
+| Web App | Phase-1 (dispatch) category pages + service detail, **direct booking** form, OTP, confirm, track, FAQ, gallery, about, contact |
+| Admin Panel | **Operations/monitoring** dashboard, captain verification queue, **dispatch monitor (read-only + exception force-assign)**, dispute resolution, content — **NOT per-booking assignment** (auto-dispatch handles it, D-20) |
+| Provider App | **Captain mode only** (Flutter, D-23): register, KYC, verification gate, ONLINE toggle, 30s job alerts, job flow, earnings |
+| Customer App | Browse, **direct book**, track, profile, push (Flutter) |
+| Backend | Auto-dispatch engine (`job_assignments`, server 30s timer, waves), notifications (WhatsApp/SMS/FCM/email) |
+| Integrations | WhatsApp (WATI), SMS/OTP (MSG91+DLT), FCM, Maps, GA4, reCAPTCHA |
+| SEO | Sitemap, robots.txt, schema, meta on all public pages |
 
-### Phase 2 — Growth (Months 4–6)
-- Advanced search with location-based filtering
-- In-app ratings and reviews
-- Worker scheduling calendar
-- Re-booking from history
-- Wallet and referral system
-- Admin analytics dashboard with charts
-- CSV export of leads
+### Phase 2 — Non-Dispatch Archetypes + Partner Portal (Months 4–6)
+- **Staffing (C):** maid/cook/driver/security placement
+- **Rental (D):** equipment/furniture/vehicle inventory + availability
+- **Property (E):** PG/rooms/flats listings + viewing/token
+- **Events (F):** photography/decor/catering quote flow
+- **Partner Web Portal** (`partner.vsolvehub.com`) + Provider App modes 2–5
+- **Inbox-Pull** lead mechanic (`provider_requests`)
+- Tutors & Classes; advanced search; wallet/referral; admin analytics; CSV export
 
 ### Phase 3 — Scale (Month 7+)
 - Multi-language support (Telugu, Hindi)
@@ -210,11 +213,15 @@ We are building the **Urban Company for Tier 2/3 India** — with the trust infr
 
 ## 8. Out of Scope (Phase 1)
 
-- ❌ Bike Services and Local Transport (Package B add-on, Phase 3)
-- ❌ Payment gateway / online payments (wallet UI exists, gateway is Phase 3)
+- ❌ **Mobility / rides** — auto + bike-taxi (live GPS metering; deferred, see D-22 reserved range)
+- ❌ **Health-at-Home, Professional Services** expansion verticals (deferred; Tutors & Classes is the one Phase-2 expansion)
+- ❌ Payment gateway / online payments (wallet UI exists, gateway is Phase 3 — but **amounts are recorded from day one**, D-08)
 - ❌ Multilingual content entry (Telugu/Hindi text — design supports it, content Phase 3)
 - ❌ In-platform video calling
-- ❌ Worker GPS real-time tracking (map view)
-- ❌ Automated worker-to-customer matching (AI/ML — Phase 3)
+- ❌ Worker GPS **real-time map tracking** (proximity matching uses last-known location pings, not a live map)
 - ❌ Franchise / partner onboarding portal
 - ❌ B2B bulk service contracts
+
+> ✅ **Now IN scope (core, not deferred):** automated worker↔customer matching /
+> auto-dispatch. This was previously listed out-of-scope; the direct-booking pivot
+> (D-20) makes it the heart of the platform.

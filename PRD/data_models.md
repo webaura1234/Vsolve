@@ -862,6 +862,143 @@ CREATE TABLE platform_config (
 
 ---
 
+## Provider Model (v1.2 — Adaptive Provider App)
+
+> Added for `conventions.md` D-24/D-25/D-26. The supply side is no longer "individual
+> worker only." `providers` is the umbrella; `workers` becomes the CAPTAIN/PROFESSIONAL
+> profile; vendors/hosts/studios get their own catalog tables.
+
+### Corrections to existing tables (provider model)
+
+```sql
+-- bookings: archetype + the chosen provider/target for customer-picked archetypes
+ALTER TABLE bookings ADD COLUMN archetype        VARCHAR(2) NOT NULL DEFAULT 'A'; -- A|B|C|D|E|F (D-21)
+ALTER TABLE bookings ADD COLUMN provider_id      UUID REFERENCES providers(id);    -- chosen vendor/host/studio (D/E/F)
+ALTER TABLE bookings ADD COLUMN rental_item_id   UUID REFERENCES rental_items(id);     -- archetype D
+ALTER TABLE bookings ADD COLUMN property_listing_id UUID REFERENCES property_listings(id); -- archetype E
+ALTER TABLE bookings RENAME COLUMN enquiry_details TO archetype_details;            -- D-21 (was D-12)
+ALTER TABLE bookings ADD COLUMN headcount        SMALLINT;          -- archetype B (crew)
+```
+
+### 25. `providers` — supply-side umbrella (D-24)
+
+```sql
+CREATE TABLE providers (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id         UUID UNIQUE NOT NULL REFERENCES users(id),
+    provider_type   VARCHAR(15) NOT NULL,    -- CAPTAIN|PROFESSIONAL|RENTAL_VENDOR|PROPERTY_HOST|EVENT_VENDOR
+    status          VARCHAR(25) NOT NULL DEFAULT 'UNVERIFIED',  -- shared worker status enum (D-07)
+    avg_rating      DECIMAL(3,2) DEFAULT 0.00,
+    total_completed INTEGER DEFAULT 0,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at      TIMESTAMPTZ
+);
+CREATE INDEX idx_providers_type_status ON providers(provider_type, status);
+```
+> `workers` (existing table) becomes the 1:1 profile for `CAPTAIN`/`PROFESSIONAL`
+> providers (skills, online, location, service area). `worker_kyc` (D-14) still holds
+> their encrypted Aadhaar/bank.
+
+### 26. `vendor_profiles` — business info for RENTAL/PROPERTY/EVENT providers
+
+```sql
+CREATE TABLE vendor_profiles (
+    provider_id      UUID PRIMARY KEY REFERENCES providers(id),
+    business_name    VARCHAR(150),
+    gst_number       VARCHAR(15),
+    business_proof_s3_key VARCHAR(500),
+    owner_aadhaar_last4   VARCHAR(4),
+    address          TEXT,
+    service_area_city VARCHAR(100),
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+
+### 27. `rental_items` — inventory (archetype D)
+
+```sql
+CREATE TABLE rental_items (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    provider_id     UUID NOT NULL REFERENCES providers(id),
+    service_id      INTEGER REFERENCES services(id),    -- catalog mapping
+    name            VARCHAR(200) NOT NULL,
+    description     TEXT,
+    photos          JSONB,
+    price_per_day   DECIMAL(10,2) NOT NULL,
+    deposit         DECIMAL(10,2) DEFAULT 0.00,
+    total_stock     INTEGER NOT NULL DEFAULT 1,
+    delivery_radius_km SMALLINT DEFAULT 10,
+    is_active       BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_rental_items_provider ON rental_items(provider_id);
+-- Availability = total_stock − SUM(qty of overlapping CONFIRMED/IN_USE rentals for the date range).
+```
+
+### 28. `property_listings` — accommodation (archetype E)
+
+```sql
+CREATE TABLE property_listings (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    provider_id     UUID NOT NULL REFERENCES providers(id),
+    listing_type    VARCHAR(20) NOT NULL,    -- PG|ROOM|FLAT|HOSTEL|COLIVING
+    title           VARCHAR(200) NOT NULL,
+    rent            DECIMAL(10,2) NOT NULL,
+    deposit         DECIMAL(10,2),
+    sharing         VARCHAR(10),             -- SINGLE|DOUBLE|TRIPLE
+    gender_policy   VARCHAR(10),             -- MALE|FEMALE|COED
+    amenities       JSONB,
+    photos          JSONB,
+    total_beds      SMALLINT DEFAULT 1,
+    free_beds       SMALLINT DEFAULT 1,
+    available_from  DATE,
+    city            VARCHAR(100),
+    pincode         VARCHAR(10),
+    latitude        DECIMAL(9,6),
+    longitude       DECIMAL(9,6),
+    is_active       BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_listings_city_active ON property_listings(city, is_active);
+```
+
+### 29. `provider_requests` — the inbox (Inbox-Pull, D-25)
+
+```sql
+CREATE TABLE provider_requests (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id      UUID NOT NULL REFERENCES bookings(id),
+    provider_id     UUID NOT NULL REFERENCES providers(id),
+    request_type    VARCHAR(20) NOT NULL,    -- STAFFING|RENTAL|PROPERTY|EVENT_QUOTE
+    status          VARCHAR(12) NOT NULL DEFAULT 'PENDING',
+                    -- PENDING|ACCEPTED|CONFIRMED|QUOTED|DECLINED|EXPIRED
+    quote_amount    DECIMAL(10,2),
+    notes           TEXT,
+    response_sla_at TIMESTAMPTZ NOT NULL,     -- hours-scale SLA (platform_config); Celery auto-EXPIRES
+    responded_at    TIMESTAMPTZ,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_provreq_provider_status ON provider_requests(provider_id, status);
+```
+> This is the inbox analog of `job_assignments` (which stays the 30s push-dispatch ledger
+> for archetypes A/B only).
+
+### 30. `provider_blackout_dates` — calendar blocks (archetypes D/E/F)
+
+```sql
+CREATE TABLE provider_blackout_dates (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    provider_id UUID NOT NULL REFERENCES providers(id),
+    rental_item_id UUID REFERENCES rental_items(id),  -- NULL = whole provider
+    blocked_date DATE NOT NULL,
+    reason      VARCHAR(100)
+);
+CREATE INDEX idx_blackout_provider_date ON provider_blackout_dates(provider_id, blocked_date);
+```
+
+---
+
 ## Index Summary
 
 | Table | Indexed Columns | Reason |

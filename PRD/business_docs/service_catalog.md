@@ -1,203 +1,285 @@
-# VSolveHub — Service Catalog
+# VSolveHub — Master Service Catalog
 
-> **Version:** 1.0 | **Last Updated:** June 2026  
-> Complete taxonomy: 8 categories → sub-categories → 850+ services
+> **Version:** 1.2 | **Last Updated:** 2026-06-17
+> Complete taxonomy: **11 categories → sub-categories → services**, each tagged with its
+> **booking archetype** (see `conventions.md` D-21). The platform is an "everything local
+> services" super-app for Tier 2/3 India — home services, skilled trades, beauty,
+> construction, staffing, vehicles, events, rentals, accommodation, agriculture, and
+> tutoring.
+>
+> **Booking model is per category, not global.** A customer books an electrician the way
+> they book a Rapido captain (auto-dispatch, 30s accept); they book a PG room or a
+> generator a completely different way. The archetype column tells you which flow applies.
+
+---
+
+## Archetype legend (`conventions.md` D-21)
+
+| Code | Archetype | Customer experience |
+|---|---|---|
+| **A** | Instant / Scheduled Dispatch | "Book a captain" — auto-dispatched to nearest verified worker, 30s accept |
+| **B** | Crew / Daily-wage Dispatch | Pick date + headcount → auto-offered to available labour |
+| **C** | Staffing / Placement | Browse/request → trial → monthly engagement |
+| **D** | Rental / Inventory | Pick item + date range → availability + deposit + delivery |
+| **E** | Property / Accommodation | Browse listings → viewing / token → booking |
+| **F** | Quote / Project | Describe → site visit / quote → advance |
 
 ---
 
 ## Summary
 
-| # | Category | ID Range | Sub-categories | Services |
-|---|---------|----------|---------------|---------|
-| 1 | Construction Labour | 1001–1999 | 13 | 85 |
-| 2 | Technician Services | 2001–2999 | 6 | 176 |
-| 3 | Beautician & Wedding | 3001–3999 | 5 | 98 |
-| 4 | Events & Media | 4001–4999 | 6 | 109 |
-| 5 | Equipment Rental | 5001–5999 | 8 | 101 |
-| 6 | Vehicle Services | 6001–6999 | 2 | 133 |
-| 7 | Rooms / PG / Hostel | 7001–7999 | 5 | 93 |
-| 8 | Manpower & Support | 9001–9999 | 6 | 54 |
-| **Total** | | | **51** | **849+** |
+| ID range | # | Category | Archetype | Phase (D-27) |
+|---|---|---|---|---|
+| 1000–1999 | 1 | Home Repair & Appliances | A | **Phase 1** |
+| 2000–2999 | 2 | Home Cleaning & Pest Control | A | **Phase 1** |
+| 3000–3999 | 3 | Beauty & Salon at Home | A | **Phase 1** |
+| 4000–4999 | 4 | Construction & Labour | B | **Phase 1** |
+| 5000–5999 | 5 | Domestic Help & Staffing | C | Phase 2 |
+| 6000–6999 | 6 | Vehicle & Goods Transport | A / D | **Phase 1** (transport/wash) · Phase 2 (rental) |
+| 7000–7999 | 7 | Events & Media | F | Phase 2 |
+| 8000–8999 | 8 | Equipment & Furniture Rental | D | Phase 2 |
+| 9000–9999 | 9 | Rooms, PG & Rentals | E | Phase 2 |
+| 10000–10999 | 10 | Agriculture & Farm | B | **Phase 1** |
+| 11000–11999 | 11 | Tutors & Classes | A | Phase 2 |
+
+> **Phase 1 = direct booking of workers** (dispatch / Captain mode): categories 1, 2, 3,
+> 4, 6 (transport/wash), 10. Everything else (staffing, rental, events, PG, tutors) +
+> the Partner Web Portal is **Phase 2** (D-27).
+
+> Reserved: 12000+ for future expansion verticals (Health-at-Home, Professional
+> Services, Mobility/Rides) — explicitly deferred (see `overview.md` Out of Scope).
 
 ---
 
-## 1. Construction Labour (ID: 1001–1999)
+## 1. Home Repair & Appliances — `1000–1999` · Archetype A
 
-**Tagline:** Helper, mason, painter, tile & 10 more trades  
-**Description:** Skilled and unskilled construction workers for residential and commercial projects.
+**Tagline:** Electrician, plumber, AC, appliance repair at your door.
+**Booking:** instant or scheduled slot; auto-dispatched to nearest verified technician.
 
-| Sub-category | Sample Services |
-|-------------|----------------|
-| **Helper / Mazdoor** | Site Cleaning, Material Shifting (Sand/Cement/Bricks), Loading & Unloading, Water Curing, Concrete Mixing Support, Debris Removal, Tools Handling |
-| **Mason** | Brick Work, Block Work, Plastering, Tile Fixing, Stone Work, Concrete Work, Repair Work, Compound Wall, Drain Construction, PCC Work |
-| **Shuttering Carpenter** | Footing Shuttering, Column Shuttering, Beam Shuttering, Slab Centering, Staircase Shuttering, Formwork Dismantling, Scaffolding Support |
-| **Bar Bending (Steel Work)** | Steel Cutting, Steel Bending, Steel Binding, Footing/Column/Beam/Slab Reinforcement |
-| **Concrete Labour** | Concrete Mixing, Concrete Pouring, Vibrator Support, Surface Levelling, Concrete Finishing, Water Curing |
-| **Tile Worker** | Floor Tile Fixing, Wall Tile Fixing, Bathroom Tile, Kitchen Tile, Granite Fixing, Marble Fixing, Tile Repair, Tile Grouting |
-| **Painter** | Interior Painting, Exterior Painting, Wall Putty, Primer Coating, Texture Painting, Polish Work, Waterproof Coating, Enamel Painting |
-| **Demolition Labour** | Wall Breaking, Concrete Breaking, Debris Removal, Waste Shifting, Site Cleaning, Floor Breaking, Roof Demolition |
-| **Welding Worker** | Gate Welding, Steel Structure Welding, Railing Welding, Grill Welding, Fabrication Welding |
-| **Fabrication Worker** | Steel Fabrication, Shed Fabrication, Structural Fabrication, Industrial Fabrication |
-| **Scaffolding Worker** | Scaffolding Erection, Scaffolding Dismantling, Scaffolding Maintenance |
-| **Road & Civil Worker** | Paver Block Work, Drainage Work, Road Repair, Culvert Work |
-| **Waterproofing Worker** | Terrace Waterproofing, Bathroom Waterproofing, Wall Waterproofing, Basement Waterproofing |
+| Sub-category | Representative services |
+|---|---|
+| **Electrician** | Wiring, switchboard install, fan/light fitting, MCB/fuse, inverter/UPS install, earthing, doorbell, power point, fault diagnosis |
+| **Plumber** | Tap repair/replace, leak fixing, drainage/blockage, toilet/flush, washbasin, motor install, overhead/sump connection, geyser fitting |
+| **Carpenter** | Furniture repair, door/window/lock, hinges, modular fitting, curtain rod, bed/sofa repair, drilling/hanging |
+| **Painter (touch-up)** | Single-room painting, patch/touch-up, wall putty, waterproof patch *(full-home → Cat 7 / Archetype F)* |
+| **AC Service** | Service/clean, install/uninstall, gas refill, repair, PCB, window/split |
+| **Appliance Repair** | Refrigerator, washing machine, microwave, chimney, gas stove, geyser, RO/water purifier, mixer/grinder |
+| **Electronics & Security** | TV repair, laptop/PC repair, CCTV install, biometric/access control, intercom |
 
-**Pricing Model:** Per day (8-hour shift), negotiated on-site for larger projects  
-**Booking Type:** Direct booking with date + headcount
+**Pricing:** visit charge + parts (quoted after diagnosis); express/same-day surcharge.
 
 ---
 
-## 2. Technician Services (ID: 2001–2999)
+## 2. Home Cleaning & Pest Control — `2000–2999` · Archetype A
 
-**Tagline:** Electrician, plumber, AC, CCTV & 10 more  
-**Description:** Certified and experienced technicians for home and commercial repairs.
+**Tagline:** Deep cleaning & pest control, on demand.
+**Booking:** slot-based dispatch (cleaning crews of 1–3).
 
-| Sub-category | Sample Services |
-|-------------|----------------|
-| **Electrician** | House Wiring, Switchboard Installation, MCB/Fuse Repair, Fan Installation, Light Fitting, AC Power Point, Earthing, Inverter/UPS Installation, ELCB/RCCB Installation, Ceiling Fan Repair, Wiring Inspection |
-| **Plumber** | Tap Repair/Replacement, Pipe Leakage Repair, Drain Cleaning, Toilet Repair, Washbasin Installation, Water Tank Cleaning, Overhead Tank Installation, Sump Cleaning, Water Pump Installation, Geyser/Water Heater Installation |
-| **AC Technician** | AC Installation, AC Service/Cleaning, Gas Charging (Refill), AC Repair, Compressor Check, PCB Repair, AC Uninstallation & Reinstallation, Window AC Service |
-| **RO & Appliance Repair** | RO/Water Purifier Service, RO Installation, Washing Machine Repair, Refrigerator Repair, Microwave Repair, Geyser Repair, Mixer/Grinder Repair |
-| **CCTV Technician** | CCTV Camera Installation, DVR/NVR Setup, CCTV Repair, Cable Management, Night Vision Camera, IP Camera Setup, Access Control |
-| **PC & Laptop Technician** | Laptop Screen Repair, Battery Replacement, Keyboard Repair, OS Installation/Formatting, Virus Removal, RAM/HDD Upgrade, WiFi Adapter, Data Recovery |
+| Sub-category | Representative services |
+|---|---|
+| **Home Deep Cleaning** | Full-home deep clean, 1/2/3 BHK packages, move-in/move-out, post-construction |
+| **Room Cleaning** | Bathroom, kitchen, balcony, single-room |
+| **Upholstery** | Sofa, carpet, mattress, curtain cleaning |
+| **Tank & Exterior** | Water tank/sump cleaning, glass/façade, terrace |
+| **Pest Control** | General pest, cockroach, termite, bed bug, mosquito, rodent |
+| **Sanitization** | Home/office disinfection, deep sanitization |
 
-**Pricing Model:** Per visit + parts (quoted after diagnosis); express charges for same-day  
-**Booking Type:** Service request with description of issue
-
----
-
-## 3. Beautician & Wedding Services (ID: 3001–3999)
-
-**Tagline:** Facial, waxing, makeup, hair & bridal packages  
-**Description:** Professional beauticians offering home-based beauty and wedding services.
-
-| Sub-category | Sample Services |
-|-------------|----------------|
-| **Bridal Makeup** | Bridal Makeup (HD/Airbrush), Pre-bridal Facials, Engagement Makeup, Mehendi Application, Hair Setting, Bridal Package (Full Day) |
-| **Party Makeup** | Party Makeup, Reception Makeup, Birthday Makeup, Event Glam Makeup |
-| **Haircut & Styling** | Ladies Haircut, Hair Colour, Hair Spa, Blow Dry, Hair Smoothening, Rebonding, Hair Extensions |
-| **Facial & Skincare** | Cleanup, Basic Facial, Gold Facial, Diamond Facial, Bleach, De-tan Treatment, Under-eye Treatment, Waxing (Full/Half) |
-| **Wedding Helpers** | Bride's Assistants, Venue Helpers, Decoration Assistants, Photography Assistants |
-
-**Pricing Model:** Per service; package pricing for bridal  
-**Booking Type:** Home service booking with date + time
+**Pricing:** per package / per sq-ft / per unit.
 
 ---
 
-## 4. Events & Media Services (ID: 4001–4999)
+## 3. Beauty & Salon at Home — `3000–3999` · Archetype A
 
-**Tagline:** Photography, decor, DJ, catering & event management  
-**Description:** End-to-end event planning, photography, and media services.
+**Tagline:** Salon-grade beauty & grooming at home.
+**Booking:** slot-based dispatch to a verified beautician *(bridal packages → Archetype F)*.
 
-| Sub-category | Sample Services |
-|-------------|----------------|
-| **Photography** | Wedding Photography, Birthday Photography, Engagement Photography, Corporate Event Photography, Product Photography, Passport/ID Photos |
-| **Videography** | Wedding Videography, Cinematic Wedding Film, Event Coverage, Corporate Video, Drone Videography, Live Streaming |
-| **Stage & Sound** | Stage Setup, Sound System (DJ), Microphone, LED Screen, Lighting Rig, Generator (for events), Fog Machine |
-| **Decoration & Theme** | Balloon Decoration, Flower Decoration, Wedding Mandap, Birthday Theme Setup, Baby Shower Decor, Reception Decoration |
-| **Event Management** | Full Event Coordination, MC/Anchor Services, Catering Arrangement, Invitation Design, Guest Management |
-| **Birthday & Function** | Birthday Party Setup, Anniversary Setup, Baby Shower, Naming Ceremony, House Warming |
+| Sub-category | Representative services |
+|---|---|
+| **Women's Salon** | Haircut, hair colour, hair spa, blow-dry, threading, waxing (full/half), facial, cleanup, mani/pedi, de-tan |
+| **Men's Salon & Grooming** | Haircut, beard styling, head/face massage, hair colour, de-tan |
+| **Makeup** | Party makeup, reception/engagement, birthday, basic event glam |
+| **Bridal (package)** | Bridal HD/airbrush, pre-bridal, mehendi, hair setting *(quote/package — F)* |
+| **Spa & Massage** | Body massage, head massage, foot reflexology at home |
 
-**Pricing Model:** Package pricing; custom quote for large events  
-**Booking Type:** Enquiry form with event date, venue, guest count, requirements
+**Pricing:** per service; package pricing for bridal.
 
 ---
 
-## 5. Equipment Rental Services (ID: 5001–5999)
+## 4. Construction & Labour — `4000–4999` · Archetype B (Crew / Daily-wage)
 
-**Tagline:** Furniture, tents, sound, tools & appliances  
-**Description:** Equipment rental for events, construction, and daily use.
+**Tagline:** Masons, helpers & site labour by the day.
+**Booking:** pick date + headcount + shift → auto-offered to available labour pool.
 
-| Sub-category | Sample Services |
-|-------------|----------------|
-| **Stage & Tent** | Shamiana Rental, Stage Platform, Tent/Canopy, Mandap Setup |
-| **Sound & AV** | PA Sound System, DJ System, Microphone (Wired/Wireless), LED Video Wall, Projector & Screen |
-| **Furniture** | Chairs (Plastic/Cushion/VIP), Tables, Sofas, Dining Tables, Center Tables |
-| **Lighting** | LED Decorative Lights, Flood Lights, Spotlights, Fairy Lights |
-| **Power** | Generator Rental (5KVA to 100KVA), UPS Rental, Extension Boards |
-| **Tools & Equipment** | Drill Machine, Angle Grinder, Concrete Mixer, Scaffolding, Ladder |
-| **Catering Equipment** | Serving Dishes, Large Pots/Vessels, Gas Burner Units, Ice Box/Cooler |
-| **Transport** | Mini Tempo, Pickup Truck (for equipment delivery) |
+| Sub-category | Representative services |
+|---|---|
+| **Helper / Mazdoor** | Site cleaning, material shifting, loading/unloading, mixing support, curing, debris removal |
+| **Mason** | Brick/block work, plastering, tile fixing, concrete, repair, compound wall, PCC |
+| **Tile & Stone** | Floor/wall tile, granite/marble, bathroom/kitchen tile, grouting |
+| **Shuttering Carpenter** | Footing/column/beam/slab shuttering, centering, formwork |
+| **Bar Bending (Steel)** | Cutting, bending, binding, reinforcement |
+| **Welder & Fabricator** | Gate/grill/railing welding, steel/shed/structural fabrication |
+| **Painter (construction)** | Interior/exterior, putty, primer, texture, polish |
+| **Waterproofing** | Terrace, bathroom, wall, basement |
+| **Demolition** | Wall/concrete/floor breaking, debris removal |
+| **Specialised** | POP/false ceiling, borewell, JCB/earthwork operator, scaffolding |
 
-**Pricing Model:** Per day rental + delivery charge + security deposit  
-**Booking Type:** Enquiry-based (admin confirms availability + pricing)
-
----
-
-## 6. Vehicle Services (ID: 6001–6999)
-
-**Tagline:** Auto, tractor, repair & transport  
-**Description:** Vehicle-related services — auto booking and tractor services.
-
-> **Phase 1 Scope:** Auto Services + Tractor Services ONLY  
-> **Phase 2 Add-on:** Bike Services + Local Transport (Package B)
-
-| Sub-category | Sample Services |
-|-------------|----------------|
-| **Auto Services** | Auto Rickshaw Booking (hourly/daily), Monthly Auto Contract, Auto for Shifting/Moving, Medical Auto (hospital trips), School Auto |
-| **Tractor Services** | Agricultural Land Tilling, Field Levelling, Mud Transportation, Sand/Gravel Transport, Construction Site Tractor, Crop Cutting Support |
-
-**Pricing Model:** Per trip or per day contract  
-**Booking Type:** Direct booking with pickup, destination, date
+**Pricing:** per day (8-hour shift) per head; project quotes for larger jobs.
 
 ---
 
-## 7. Rooms / PG / Hostel (ID: 7001–7999)
+## 5. Domestic Help & Staffing — `5000–5999` · Archetype C (Placement)
 
-**Tagline:** Rooms, PG, hostels, apartments & co-living  
-**Description:** Accommodation listings and referrals for workers, students, and professionals.
+**Tagline:** Verified maids, cooks, drivers & staff — daily or live-in.
+**Booking:** browse profiles / submit requirement → trial → monthly engagement (not 30s dispatch).
 
-| Sub-category | Sample Services |
-|-------------|----------------|
-| **Single Rooms** | Bachelor Rooms, Furnished Rooms, Unfurnished Rooms, AC Rooms |
-| **PG Accommodation** | Boys PG, Girls PG, Co-ed PG, Working Professionals PG |
-| **Hostel** | Students Hostel, Workers Hostel, Ladies Hostel |
-| **Apartments** | 1BHK, 2BHK, Fully Furnished Flat, Short-term Furnished |
-| **Co-living** | Shared Co-living Space, Community Living |
+| Sub-category | Representative services |
+|---|---|
+| **Housekeeping / Maid** | Part-time maid, full-time maid, live-in maid, deep-clean help |
+| **Cook** | Veg/non-veg cook, party cook, North/South Indian, monthly cook |
+| **Child & Elder Care** | Nanny/babysitter, Japa maid, elderly attendant, patient care |
+| **Drivers** | Temporary driver, permanent driver, outstation, night-duty, heavy-vehicle |
+| **Security & Watchman** | Day/night guard, watchman, event security, bouncer |
+| **Office Support** | Office boy/peon, file runner, gardener/mali, tea/pantry boy |
 
-**Pricing Model:** Monthly rent; advance + deposit  
-**Booking Type:** Enquiry form for viewing/referral; not direct booking
+**Pricing:** monthly salary or per-day; placement fee model.
 
 ---
 
-## 8. Manpower & Support Staff (ID: 9001–9999)
+## 6. Vehicle & Goods Transport — `6000–6999` · Archetype A + D
 
-**Tagline:** Cleaning, drivers, security, domestic & support staff  
-**Description:** Skilled and unskilled support staff for offices, homes, and events.
+**Tagline:** Goods transport, tractors, at-home vehicle care.
+**Booking:** transport & at-home service = dispatch (A); vehicle rental = inventory (D).
 
-| Sub-category | Sample Services |
-|-------------|----------------|
-| **Office Cleaning** | Daily Office Cleaning, Deep Cleaning, Washroom Cleaning, Carpet Cleaning, Glass/Window Cleaning |
-| **Loading & Unloading** | Household Shifting Labour, Office Relocation Labour, Warehouse Labour, Material Unloading |
-| **Office Boys & Helpers** | Office Boy, Peon, File Runner, Tea/Coffee Boy |
-| **Drivers** | Temporary Driver, Permanent Driver, Night Duty Driver, Outstation Driver, Heavy Vehicle Driver |
-| **Catering Staff** | Cook, Caterer Helper, Server/Waiter, Food Counter Staff |
-| **Security** | Security Guard (Day/Night), Watchman, Event Security |
+| Sub-category | Archetype | Representative services |
+|---|---|---|
+| **Goods Transport** | A | Mini truck, tempo, pickup, local shifting (within city) |
+| **Packers & Movers** | F | Home/office relocation (survey → quote) |
+| **At-home Vehicle Care** | A | Car wash, bike wash, car/bike service pickup, battery jumpstart, roadside assistance |
+| **Tractor Services** | B | Tilling, levelling, sand/material transport, construction-site tractor |
+| **Vehicle Rental** | D | Self-drive car, tempo/truck on rent, tractor/JCB/crane on rent |
 
-**Pricing Model:** Per day or monthly salary (for permanent positions)  
-**Booking Type:** Staffing request with headcount, duration, skill requirement
+> **Mobility/rides (auto + bike taxi) are explicitly out of launch scope** (see `overview.md`).
+
+**Pricing:** per trip / per km / per day; rental = per-day + deposit.
+
+---
+
+## 7. Events & Media — `7000–7999` · Archetype F (Quote / Project)
+
+**Tagline:** Photography, decor, catering & full event management.
+**Booking:** enquiry → site visit / quote → advance. Multi-day, custom.
+
+| Sub-category | Representative services |
+|---|---|
+| **Photography** | Wedding, engagement, birthday, corporate, product, passport/ID |
+| **Videography** | Cinematic wedding film, event coverage, drone, livestream, corporate |
+| **DJ, Sound & Lighting** | DJ, PA system, stage lighting, fog/effects |
+| **Decoration** | Balloon, flower, mandap, theme, baby-shower, reception, stage |
+| **Catering** | Veg/non-veg catering, live counters, tiffin/bulk, serving staff |
+| **Event Management** | Full coordination, MC/anchor, guest management, invitation/printing |
+| **Function Setup** | Birthday, anniversary, housewarming, naming ceremony |
+
+**Pricing:** package + custom quote.
+
+---
+
+## 8. Equipment & Furniture Rental — `8000–8999` · Archetype D (Inventory)
+
+**Tagline:** Sound, stage, furniture, generators & tools on rent.
+**Booking:** pick item + quantity + date range → availability check → deposit → delivery.
+
+| Sub-category | Representative services |
+|---|---|
+| **Sound & AV** | PA/DJ system, wired/wireless mic, LED video wall, projector & screen |
+| **Stage & Tent** | Shamiana, stage platform, tent/canopy, mandap |
+| **Furniture** | Chairs (plastic/cushion/VIP), tables, sofas, dining sets |
+| **Lighting** | Decorative LED, flood, spot, fairy lights |
+| **Power** | Generator (5–100 KVA), UPS, extension boards |
+| **Construction Tools** | Drill, angle grinder, concrete mixer, scaffolding, ladder, vibrator |
+| **Catering Equipment** | Serving vessels, gas burners, ice box/cooler, crockery |
+| **Camera Gear** | Camera/lens rental, lighting kit, gimbal |
+
+**Pricing:** per-day rental + delivery + refundable security deposit.
+
+---
+
+## 9. Rooms, PG & Rentals — `9000–9999` · Archetype E (Property)
+
+**Tagline:** PG, hostels, rooms & flats near you.
+**Booking:** browse listings → schedule viewing / pay token → booking. Not worker dispatch.
+
+| Sub-category | Representative services |
+|---|---|
+| **PG Accommodation** | Boys PG, Girls PG, Co-ed PG, working-professional PG |
+| **Hostels** | Student hostel, workers hostel, ladies hostel |
+| **Single Rooms** | Bachelor rooms, furnished/unfurnished, AC rooms |
+| **Flats for Rent** | 1BHK, 2BHK, 3BHK, fully-furnished, semi-furnished |
+| **Co-living & Short-stay** | Shared co-living, short-term furnished, daily-rent lodge |
+| **Commercial** | Shop/office space for rent |
+| **Roommate Finder** | Find-a-roommate / shared-room listing |
+
+**Pricing:** monthly rent + advance/deposit; token to reserve a viewing/booking.
+
+---
+
+## 10. Agriculture & Farm — `10000–10999` · Archetype B (Crew / Equipment)
+
+**Tagline:** Tractors, farm labour & crop services for the agri belt.
+**Booking:** date + acreage/headcount → dispatch of operator/crew/equipment.
+
+| Sub-category | Representative services |
+|---|---|
+| **Tractor & Implements** | Tilling/ploughing, levelling, rotavator, cultivator, trolley transport |
+| **Borewell & Water** | Borewell drilling, water tanker supply, pump install |
+| **Farm Labour** | Sowing, weeding, harvesting, loading produce |
+| **Crop Care** | Manual/machine spraying, drone spraying, fertiliser application |
+| **Harvest Support** | Harvester booking, threshing, crop transport to market |
+
+**Pricing:** per acre / per hour / per day.
+
+> Deliberately included: launch cities (Warangal, Karimnagar, Khammam) are an agri belt;
+> demand is real and under-served, and it reuses the crew-dispatch engine of Cat 4.
+
+---
+
+## 11. Tutors & Classes — `11000–11999` · Archetype A · **Phase 2**
+
+**Tagline:** Home tutors & skill classes near you.
+**Booking:** scheduled dispatch / recurring slots with a verified tutor.
+
+| Sub-category | Representative services |
+|---|---|
+| **Academic Tuition** | School subjects (1–10), 11–12 / Intermediate, exam prep |
+| **Languages** | Spoken English, Hindi, regional languages |
+| **Music & Arts** | Keyboard, guitar, vocals, dance, drawing/painting |
+| **Skills & Computer** | Computer basics, MS Office, typing, coding for kids |
+| **Fitness & Hobby** | Yoga instructor, personal trainer, abacus |
+
+**Pricing:** per session / monthly package.
 
 ---
 
 ## Service ID Assignment Rules
 
-| Category | ID Start | ID End | Notes |
-|---------|----------|--------|-------|
-| Construction | 1001 | 1999 | Sequential within sub-categories |
-| Technician | 2001 | 2999 | |
-| Beautician | 3001 | 3999 | |
-| Events | 4001 | 4999 | |
-| Rental | 5001 | 5999 | |
-| Vehicle | 6001 | 6999 | |
-| Accommodation | 7001 | 7999 | |
-| — | 8001 | 8999 | Reserved for future category |
-| Manpower | 9001 | 9999 | |
+| Rule | Detail |
+|---|---|
+| ID range | Each category owns a 1,000-ID block (D-22). Sub-categories take contiguous sub-blocks. |
+| Slug | Every service has a unique `slug` (D-09); URLs are `/services/[cat]/[slug]`. |
+| Archetype | Every service inherits its category's archetype (D-21); a few may override (e.g. bridal package = F inside Cat 3). Store `archetype` per service where it overrides the category default. |
+| Adding a service | Insert into the correct ID block; set category, sub-category, archetype, price, `is_active`; seed into Postgres `services` (D-19 source-of-truth). |
+| Deactivating | `is_active = false` (soft); hidden from UI, preserved in DB. |
+| New category | Allocate the next free 1,000 block; never reuse a retired block. |
+| SEO | Never change a slug after go-live; 301-redirect if you must. |
 
-## Catalog Management Rules
+---
 
-1. **Adding a new service:** Insert into correct ID range; update `lib/data.ts` + Django `services` table
-2. **Deactivating a service:** Set `is_active = false`; service hidden from UI but preserved in DB
-3. **Adding new sub-category:** Assign to parent category; add to `service_sub_categories` table
-4. **Adding new top-level category:** Assign new ID range block; update navigation and home page grid
-5. **Price changes:** Update `price_display`, `price_min`, `price_max` fields; ISR revalidates within 1 hour
-6. **SEO impact:** Category page URLs use `slug`; never change slugs after go-live (redirect if necessary)
+## Catalog → Archetype → Flow quick map
+
+| Categories | Archetype | Flow doc |
+|---|---|---|
+| 1, 2, 3, 6 (transport/wash), 11 | **A** Dispatch | `user_flow.md` F-01 (Direct Booking) |
+| 4, 6 (tractor), 10 | **B** Crew dispatch | `user_flow.md` F-01b (Crew) |
+| 5 | **C** Staffing | `user_flow.md` F-08 (Placement) |
+| 6 (rental), 8 | **D** Rental | `user_flow.md` F-09 (Rental) |
+| 9 | **E** Property | `user_flow.md` F-10 (Accommodation) |
+| 7, packers, bridal | **F** Quote | `user_flow.md` F-06 (Quote/Enquiry) |

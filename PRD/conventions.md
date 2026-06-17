@@ -219,11 +219,12 @@ ambivalence in `features.md F-005/F-007` and `admin_panel.md`.
 
 ## D-11 — The 30-Second Timer Is Server-Authoritative
 
-When admin assigns, the server writes `job_assignments(status=OFFERED,
-expires_at=now()+30s)` and schedules a Celery task at `expires_at`. If no `ACCEPTED`
-by then, the server flips the row to `EXPIRED` and re-queues to admin. The client
-countdown is **cosmetic**; the client `/timeout` call is an optimization, not the
-source of truth. Handles offline workers and clock skew.
+When the **dispatch engine offers** a job (D-20 — not an admin), the server writes
+`job_assignments(status=OFFERED, expires_at=now()+30s)` and schedules a Celery task at
+`expires_at`. If no `ACCEPTED` by then, the server flips the row to `EXPIRED` and the
+engine moves to the next wave. The client countdown is **cosmetic**; the client
+`/timeout` call is an optimization, not the source of truth. Handles offline workers and
+clock skew.
 
 **Single-active-job invariant:** a worker may hold at most one assignment in
 `OFFERED` or an `ASSIGNED` booking at a time. Enforced by a partial unique index +
@@ -344,6 +345,227 @@ and `worker_skills.skill_id` → `skills.id` (replacing free-text `skill_name`).
 | Booking time | capture **time slot** (`MORNING/AFTERNOON/EVENING`) + optional exact time; "urgent < 2h" only when exact time given | slot vs `TimeField` split |
 | SMS auto-read (Android) | use a **separate DLT-approved OTP template variant** containing the 11-char SMS-Retriever app hash | not previously addressed |
 | Catalog source of truth | Postgres `services` (seeded from `lib/data.ts` once); frontend stops reading `data.ts` after cutover | migration path unspecified |
+| Catalog scope | **superseded by D-22** (11 categories, phased) | the 8-category / 849-service set |
+
+---
+
+## D-20 — Direct Booking, No Admin Assignment (the Rapido model)
+
+> **This is a core architecture change (v1.2). It supersedes every "admin assigns a
+> worker" step in the original PRD.**
+
+Customers book a service (now or for a slot) and the platform **auto-dispatches** to
+eligible verified workers. **No admin is in the assignment path.** The 30-second
+accept mechanic (D-02/D-11) is now triggered **by the booking**, not by an admin click.
+
+**Dispatch engine (auto-matching):**
+1. On a verified booking, the server builds the **eligible-worker pool**:
+   `workers.status = ACTIVE`, `is_online = TRUE`, skill matches the service's
+   sub-category (D-18), within `service_area` of the booking location, no live
+   assignment (D-11 single-active-job invariant).
+2. Workers are **ranked** by distance → rating → idle-time (fairness), and offered the
+   job via `job_assignments` (`OFFERED`, `expires_at = now()+30s`) in **waves**
+   (default wave size + count are in `platform_config`; e.g. offer top 3, 30s, then
+   next 3).
+3. First `ACCEPTED` wins → booking → `ASSIGNED`. `DECLINED`/`EXPIRED` → next wave.
+4. If all waves exhaust with no acceptance → `NO_WORKER_FOUND`; the customer is offered
+   **retry / schedule later / notify-me-when-available** (no silent failure).
+
+**New canonical `bookings.status` for dispatch archetypes (A/B):**
+```
+PENDING_VERIFICATION → SEARCHING → ASSIGNED → ON_THE_WAY → ARRIVED
+                     → IN_PROGRESS → COMPLETED
+              (also) → NO_WORKER_FOUND | CANCELLED | DISPUTED
+```
+`SEARCHING` replaces the admin-review `PENDING`/`CONFIRMED` states for dispatch
+bookings. (`PENDING`/`CONFIRMED` remain only for non-dispatch archetypes that need a
+manual confirm — see D-21.) This refines the D-01 enum.
+
+**Admin's new role (NOT assignment):** worker verification/KYC approval, catalog
+management, **dispute & complaint resolution**, monitoring/health, customer & worker
+support, finance/payouts, fraud review, and **manual override only as an exception**
+(e.g. force-assign when auto-dispatch repeatedly fails). The admin dashboard becomes an
+operations/monitoring console, not a dispatch console.
+
+**Superseded:** `user_flow.md` F-04 (admin lead-assignment) and the
+"admin reviews lead → assigns worker" steps in F-01/F-03; `user_stories.md` US-A003
+(admin assigns), and the admin "Assign Worker" panel in `admin_panel.md`. The
+`job_assignments` ledger and 30s timer (D-02/D-11) are unchanged — only the **trigger**
+moves from admin to the auto-dispatch engine.
+
+---
+
+## D-21 — Booking Archetypes (one of these per category)
+
+"Direct booking" is not one flow. Every category maps to exactly one archetype, which
+determines its booking flow, status set, and whether the dispatch engine (D-20) runs.
+`bookings.archetype` (new column) stores it.
+
+| Code | Archetype | Dispatch engine? | Status set | Categories |
+|---|---|---|---|---|
+| **A** | Instant / Scheduled Dispatch | **Yes** (D-20) | `…→SEARCHING→ASSIGNED→ON_THE_WAY→ARRIVED→IN_PROGRESS→COMPLETED` | Home Repair & Appliances, Cleaning & Pest, Beauty at Home, Vehicle service/wash, Goods transport |
+| **B** | Crew / Daily-wage Dispatch | **Yes** (headcount > 1) | same as A, but per-crew; `headcount` field | Construction & Labour, Agriculture & Farm, event helpers |
+| **C** | Staffing / Placement | No (browse + apply + trial) | `REQUESTED→SHORTLISTED→TRIAL→ENGAGED→CLOSED` | Domestic Help & Staffing (maid, cook, nanny, security, permanent driver) |
+| **D** | Rental / Inventory | No (availability + deposit) | `REQUESTED→CONFIRMED→OUT_FOR_DELIVERY→IN_USE→RETURNED→CLOSED` | Equipment & Furniture Rental, vehicles-for-rent, tools |
+| **E** | Property / Accommodation | No (listing + viewing/token) | `ENQUIRY→VIEWING_SCHEDULED→TOKEN_PAID→BOOKED→CLOSED` | Rooms, PG & Rentals |
+| **F** | Quote / Project | No (site visit → quote → advance) | `ENQUIRY→QUOTED→ADVANCE_PAID→IN_PROGRESS→COMPLETED` | Events & Media, full-home painting, large construction projects |
+
+Non-dispatch archetypes (C–F) do **not** use the 30s engine and may retain a light
+human/admin or provider confirmation step. Archetype-specific fields live in
+`bookings.archetype_details JSONB` (rename of `enquiry_details`, D-12), validated per
+archetype. Data models for D (inventory) and E (property listings) are added in
+`data_models.md` (see D-22 follow-ups).
+
+**Supersedes:** D-12's binary "dispatch vs enquiry" split — now a 6-way archetype model.
+
+---
+
+## D-22 — Master Catalog Scope (11 categories, phased internally)
+
+The platform is an "everything local services" super-app. **All 10 core categories are
+in scope, delivered in internal phases; Tutors & Classes is the one expansion vertical
+(Phase 2).** Full taxonomy in `business_docs/service_catalog.md`.
+
+| ID range | Category | Archetype | Delivery phase |
+|---|---|---|---|
+| 1000–1999 | Home Repair & Appliances | A | **Phase 1** |
+| 2000–2999 | Home Cleaning & Pest Control | A | **Phase 1** |
+| 3000–3999 | Beauty & Salon at Home | A | **Phase 1** |
+| 4000–4999 | Construction & Labour | B | **Phase 1** |
+| 5000–5999 | Domestic Help & Staffing | C | Phase 2 |
+| 6000–6999 | Vehicle & Goods Transport | A/D | **Phase 1** (transport/wash) · Phase 2 (rental) |
+| 7000–7999 | Events & Media | F | Phase 2 |
+| 8000–8999 | Equipment & Furniture Rental | D | Phase 2 |
+| 9000–9999 | Rooms, PG & Rentals | E | Phase 2 |
+| 10000–10999 | Agriculture & Farm | B | **Phase 1** |
+| 11000–11999 | Tutors & Classes | A | Phase 2 |
+
+Phasing is governed by **D-27** (Phase 1 = dispatch/Captain only).
+**Supersedes:** the 8-category taxonomy in `service_catalog.md`, `data_models.md` §6
+ID ranges, `overview.md` scope, and the BRD's module list.
+
+---
+
+## D-23 — Mobile Stack = Flutter
+
+The Customer App and Worker App are built in **Flutter** (Dart), not React Native/Expo.
+Push via `firebase_messaging`; secure token storage via `flutter_secure_storage`
+(Keychain/Keystore); live selfie via `camera`; maps via `google_maps_flutter`.
+
+**Superseded:** "React Native (Expo Managed Workflow)" in `base.md §1`/repo structure,
+`apps/customer_app.md`, `apps/worker_app.md`, and the RN code samples in
+`integrations.md INT-003`. These must be reconciled to Flutter (RN code samples become
+illustrative pseudo-code until rewritten).
+
+---
+
+## D-24 — Provider Model: One Adaptive Provider App, Five Provider Types
+
+The supply side is as archetype-dependent as the demand side. "Worker App" is renamed
+the **Provider App** — **one** app that renders a different experience based on
+`providers.provider_type`. A captain, a maid, a generator-rental business, a PG owner,
+and a wedding studio supply in fundamentally different ways and must NOT share one
+captain-style "go online → 30s accept" UI.
+
+| `provider_type` | Serves archetype | App "home" / mode | Manages |
+|---|---|---|---|
+| `CAPTAIN` | A, B (dispatch/crew) | Online toggle + job alerts (current `worker_app.md`) | skills, service area, active job, earnings |
+| `PROFESSIONAL` | C (staffing) | Profile + availability + **requests inbox** | profile, availability schedule, engagements |
+| `RENTAL_VENDOR` | D (rental) | **Inventory dashboard** + request inbox | inventory items, stock, availability calendar, deliveries/returns |
+| `PROPERTY_HOST` | E (property) | **Listings dashboard** + request inbox | property listings, rooms/beds occupancy, bookings |
+| `EVENT_VENDOR` | F (quote) | **Portfolio/packages** + calendar + enquiry inbox | packages, portfolio, booked-date calendar, quotes |
+
+A provider has **one primary type** in v1 (multi-type deferred). The shared spine
+(auth/OTP, KYC gate, ratings, notifications, earnings/payouts) is common; only the home
+experience, lead mechanic (D-25), management surface (D-26), and KYC document set differ.
+
+**Superseded:** the single captain-only "Worker App" in `apps/worker_app.md` and the
+assumption that every supplier is an individual dispatched worker.
+
+---
+
+## D-25 — Lead Routing: Push-Dispatch vs Inbox-Pull
+
+There are **two** ways a booking reaches a provider. The booking's archetype (D-21)
+decides which:
+
+| Routing | How the provider is chosen | Mechanic | Archetypes |
+|---|---|---|---|
+| **Push-Dispatch** (system-picks) | The engine (D-20) selects eligible providers | 30-second `job_assignments` offer waves; FCM HIGH push | **A, B**; and C *when the customer submits a requirement* (offered to several professionals) |
+| **Inbox-Pull** (customer-picks) | The customer browsed and chose *this* provider's item/listing/studio | A `provider_requests` row lands in the provider's inbox; respond within an **hours-scale SLA** (not 30s); accept/confirm/quote | **D, E, F**; and C *when the customer picks a specific profile* |
+
+`provider_requests` (new model) is the inbox analog of `job_assignments`:
+`(id, booking_id, provider_id, request_type, status[PENDING|ACCEPTED|CONFIRMED|QUOTED|DECLINED|EXPIRED], response_sla_at, responded_at, quote_amount, notes)`.
+SLA expiry (e.g. 2–4h, per-type in `platform_config`) auto-`EXPIRED` via Celery, and for
+customer-picked items the customer is then shown the next-best alternative.
+
+**Why this matters:** rental/property/event providers must NOT get blind 30s pushes for a
+product the customer specifically chose from *their* catalog — they need an inbox they
+manage against their inventory/calendar.
+
+**Superseded:** the implication in D-20 that *all* leads flow through the 30s dispatch
+engine. Only A/B (and requirement-based C) do.
+
+---
+
+## D-26 — Partner Web Portal + Per-Type Verification, Availability & Catalog
+
+**Partner Web Portal** (`partner.vsolvehub.com`): a responsive web console for the
+inventory/listing-heavy provider types (`RENTAL_VENDOR`, `PROPERTY_HOST`, `EVENT_VENDOR`)
+where phone data-entry is impractical (managing 80 chairs' stock, 30 PG beds, a photo
+portfolio, a multi-week calendar). `CAPTAIN`/`PROFESSIONAL` are **app-first** (field
+workers); vendors get **web for management + the app for on-the-go** confirm/deliver/quote.
+
+**Per-type verification (KYC gate stays; document set differs):**
+
+| Type | Required documents |
+|---|---|
+| `CAPTAIN` / `PROFESSIONAL` | Aadhaar (front/back) + **live selfie** + optional skill certificate |
+| `RENTAL_VENDOR` / `EVENT_VENDOR` | Owner Aadhaar + business proof (shop/GST optional) + sample inventory/portfolio photos |
+| `PROPERTY_HOST` | Owner Aadhaar + **property ownership/authorisation proof** + property photos |
+
+**Per-type "availability" means different things:**
+
+| Type | Availability primitive |
+|---|---|
+| `CAPTAIN` | real-time `is_online` toggle + location ping |
+| `PROFESSIONAL` | weekly availability schedule |
+| `RENTAL_VENDOR` | per-item stock calendar (units booked per date range) |
+| `PROPERTY_HOST` | per-listing free-beds / available-from |
+| `EVENT_VENDOR` | booked-date / blackout calendar |
+
+**Per-type earnings/payout (all flow into `job_earnings`/`payouts`, D-08, but compute
+differently):** captain = per-job net; rental = rent − commission + deposit settlement;
+property = token/commission; event = advance + final − commission.
+
+**New data models (added to `data_models.md`):** `providers` (umbrella w/ `provider_type`),
+`vendor_profiles`, `rental_items`, `property_listings`, `provider_requests`,
+`provider_blackout_dates`. `workers` becomes the `CAPTAIN`/`PROFESSIONAL` profile.
+
+---
+
+## D-27 — Phasing: Phase 1 = Direct Worker Booking Only
+
+> **Scope lock (v1.4).** Phase 1 ships **only the direct booking of workers** — the
+> dispatch model (Captain mode, Archetypes **A & B**, Push-Dispatch). **Everything that
+> needs the Partner Web Portal or the Inbox-Pull mechanic is Phase 2.**
+
+| | **Phase 1 (launch)** | **Phase 2** |
+|---|---|---|
+| Booking archetypes | **A** (Instant/Scheduled Dispatch), **B** (Crew Dispatch) | C (Staffing), D (Rental), E (Property), F (Quote) |
+| Provider types | **CAPTAIN** only | PROFESSIONAL, RENTAL_VENDOR, PROPERTY_HOST, EVENT_VENDOR |
+| Lead mechanic | **Push-Dispatch** (30s, `job_assignments`) | Inbox-Pull (`provider_requests`) |
+| Categories | Home Repair (1), Cleaning & Pest (2), Beauty at Home (3), Construction & Labour (4), Vehicle service/wash + goods transport (6, A/B parts), Agriculture & Farm (10) | Domestic Staffing (5), Vehicle rental (6-D), Events (7), Equipment Rental (8), Rooms/PG (9), Tutors (11) |
+| Apps | Customer App, **Provider App = Captain mode only**, Admin (monitoring/verification/disputes) | + Provider App modes 2–5, **Partner Web Portal** (`partner.vsolvehub.com`) |
+| Data models live at launch | `providers` (CAPTAIN), `workers`, `job_assignments`, dispatch statuses | `vendor_profiles`, `rental_items`, `property_listings`, `provider_requests`, `provider_blackout_dates` |
+
+**Implication:** the Phase-2 tables are **designed now** (schema stays forward-compatible)
+but **not built or wired** in Phase 1. The Phase-1 booking flow uses only Archetype A/B +
+`job_assignments`.
+
+**Effect on D-21/D-22/D-24/D-25/D-26:** those remain the canonical *design*; D-27 only
+governs **what ships when**. Archetypes C–F, Inbox-Pull, and the Partner Web Portal are
+all **Phase 2**.
 
 ---
 
