@@ -255,3 +255,82 @@ but **deferred** (D-27). Flows to be authored when Phase 2 begins:
 
 All Phase-2 leads use **Inbox-Pull** (`provider_requests`), not the 30s dispatch engine
 (D-25).
+
+| **G Jobs** | Employer | post → apply → shortlist → hire | `POSTED→APPLIED→SHORTLISTED→INTERVIEW→HIRED\|CLOSED` |
+
+Archetype **G** (Job Marketplace, D-28) is **not** a fulfilment flow and uses neither the
+dispatch engine nor `provider_requests` — applications land in the **employer's applicant
+list**. Full flow below.
+
+---
+
+## F-G: Job Marketplace (Archetype G — Jobs & Hiring)
+
+> **Trigger = a job seeker applies to a posting, or an employer posts a job.** No service,
+> no booking, no worker dispatch. See `conventions.md` D-28. **Phase 2.**
+
+Two actors on one platform: the **Employer** (`provider_type = EMPLOYER`) who posts and
+hires, and the **Job Seeker** (`users` role `JOB_SEEKER`) who searches and applies.
+
+```mermaid
+flowchart TD
+    subgraph Employer
+      E1[Create job posting:\nrole, location, pay, type, requirements] --> E2[status: PENDING_REVIEW]
+      E2 --> E3{Admin verifies?}
+      E3 -->|Approve| E4[status: ACTIVE — visible to seekers]
+      E3 -->|Reject| E2b[reason → employer edits & resubmits]
+    end
+    subgraph Seeker
+      S1[Build profile / CV] --> S2[Search & filter jobs:\ncategory · location · pay · type]
+      S2 --> S3[Open posting → Apply\n+ optional cover note]
+    end
+    E4 --> S2
+    S3 --> A1[job_application APPLIED\nlands in employer applicant list]
+    A1 --> A2[Employer: VIEWED → SHORTLISTED → INTERVIEW]
+    A2 --> A3{Decision}
+    A3 -->|Hire| A4[application HIRED\nposting may move to FILLED\nboth notified]
+    A3 -->|Reject| A5[application REJECTED\nseeker notified]
+```
+
+### Posting & application state machines
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT: employer starts a posting
+    DRAFT --> PENDING_REVIEW: submit
+    PENDING_REVIEW --> ACTIVE: admin approves
+    PENDING_REVIEW --> DRAFT: admin rejects (reason)
+    ACTIVE --> PAUSED: employer pauses
+    PAUSED --> ACTIVE: resume
+    ACTIVE --> FILLED: a candidate hired
+    ACTIVE --> EXPIRED: expires_at reached
+    ACTIVE --> CLOSED: employer closes
+    FILLED --> [*]
+    EXPIRED --> [*]
+    CLOSED --> [*]
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> APPLIED: seeker applies
+    APPLIED --> VIEWED: employer opens it
+    VIEWED --> SHORTLISTED: employer shortlists
+    SHORTLISTED --> INTERVIEW: interview scheduled
+    INTERVIEW --> HIRED: offer accepted
+    APPLIED --> WITHDRAWN: seeker withdraws
+    VIEWED --> REJECTED: employer rejects
+    SHORTLISTED --> REJECTED
+    INTERVIEW --> REJECTED
+    HIRED --> [*]
+    REJECTED --> [*]
+    WITHDRAWN --> [*]
+```
+
+### Edge cases
+| Scenario | Handling |
+|---|---|
+| No jobs match the seeker's filters | empty state → **Create a job alert** (notify-me on new matching postings) |
+| Employer never reviews an application | optional auto-`EXPIRED` after a configured window (`platform_config`) |
+| Same seeker applies to many postings | independent `job_applications`; one seeker dashboard tracks every status |
+| Unverified / spam employer posts a job | held at `PENDING_REVIEW`; never visible until admin approves |
+| Posting filled while applications open | posting → `FILLED`; remaining applicants notified, posting hidden from search |

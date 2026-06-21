@@ -409,6 +409,7 @@ determines its booking flow, status set, and whether the dispatch engine (D-20) 
 | **D** | Rental / Inventory | No (availability + deposit) | `REQUESTED→CONFIRMED→OUT_FOR_DELIVERY→IN_USE→RETURNED→CLOSED` | Equipment & Furniture Rental, vehicles-for-rent, tools |
 | **E** | Property / Accommodation | No (listing + viewing/token) | `ENQUIRY→VIEWING_SCHEDULED→TOKEN_PAID→BOOKED→CLOSED` | Rooms, PG & Rentals |
 | **F** | Quote / Project | No (site visit → quote → advance) | `ENQUIRY→QUOTED→ADVANCE_PAID→IN_PROGRESS→COMPLETED` | Events & Media, full-home painting, large construction projects |
+| **G** | Job Marketplace | No (apply → shortlist → hire) | `POSTED→APPLIED→SHORTLISTED→INTERVIEW→HIRED \| CLOSED` | Jobs & Hiring (recruitment board) — see **D-28** |
 
 Non-dispatch archetypes (C–F) do **not** use the 30s engine and may retain a light
 human/admin or provider confirmation step. Archetype-specific fields live in
@@ -439,6 +440,7 @@ in scope, delivered in internal phases; Tutors & Classes is the one expansion ve
 | 9000–9999 | Rooms, PG & Rentals | E | Phase 2 |
 | 10000–10999 | Agriculture & Farm | B | **Phase 1** |
 | 11000–11999 | Tutors & Classes | A | Phase 2 |
+| 12000–12999 | Jobs & Hiring | G | Phase 2 (see **D-28**) |
 
 Phasing is governed by **D-27** (Phase 1 = dispatch/Captain only).
 **Supersedes:** the 8-category taxonomy in `service_catalog.md`, `data_models.md` §6
@@ -566,6 +568,73 @@ but **not built or wired** in Phase 1. The Phase-1 booking flow uses only Archet
 **Effect on D-21/D-22/D-24/D-25/D-26:** those remain the canonical *design*; D-27 only
 governs **what ships when**. Archetypes C–F, Inbox-Pull, and the Partner Web Portal are
 all **Phase 2**.
+
+---
+
+## D-28 — Archetype G: The Job Marketplace (Jobs & Hiring)
+
+> **Added v1.5.** The contract (Annexure A, Category 7 — "Jobs & Hiring", 30+ job types)
+> sells a **recruitment board**: a job seeker applies to a posting, an employer
+> shortlists and hires. This is **not** service dispatch and is **not** any of
+> archetypes A–F (it has no booking, no service fulfilment, no worker assignment). The
+> v1.1 audit missed it because the BRD's category list pre-dated D-22. This decision adds
+> it as a first-class archetype so a contracted category is no longer flow-less.
+
+**New archetype `G` (added to D-21):**
+
+| Code | Archetype | Dispatch engine? | Status set | Categories |
+|---|---|---|---|---|
+| **G** | Job Marketplace | **No** (apply → shortlist → hire) | `POSTED → APPLIED → SHORTLISTED → INTERVIEW → HIRED \| CLOSED` | Jobs & Hiring (recruitment board) |
+
+**Two distinct status machines** (a posting and an application have separate lifecycles):
+
+```
+job_postings.status:    DRAFT → PENDING_REVIEW → ACTIVE → PAUSED → FILLED | EXPIRED | CLOSED
+job_applications.status: APPLIED → VIEWED → SHORTLISTED → INTERVIEW → HIRED | REJECTED | WITHDRAWN
+```
+
+A posting is **verified before it goes ACTIVE** (same trust principle as provider KYC —
+no unverified employer reaches seekers). An application is the seeker↔posting join row;
+one seeker has many applications, tracked in one dashboard.
+
+**New roles & actors (extends D-05, D-24):**
+
+| Actor | Identity | Notes |
+|---|---|---|
+| `JOB_SEEKER` | a `users` role (like `customer`/`worker`) | builds a profile/CV; applies to postings. A worker/captain may also be a seeker on one identity. |
+| `EMPLOYER` | a new `providers.provider_type = EMPLOYER` | posts jobs, reviews applicants, hires. KYC-verified before postings go live. |
+
+**Lead routing (extends D-25):** Archetype G uses **neither** Push-Dispatch nor the
+30-second `job_assignments` engine. It is **Inbox-Pull**, but the inbox is the
+**employer's applicant list**, not `provider_requests`. Applications land in the
+employer's dashboard; the employer pulls/acts at their own pace (no SLA timer in v1 —
+optional auto-expire of stale applications via `platform_config`).
+
+**New data models (added to `data_models.md`):**
+`job_postings(id, employer_id FK→providers, title, category, sub_category, location,
+city_id FK→cities, pay_min, pay_max, pay_period, job_type[FULL_TIME|PART_TIME|GIG|
+INTERNSHIP|WFH], description, requirements, status, reviewed_at, expires_at, created_at)`;
+`job_seeker_profiles(id, user_id FK→users, headline, experience_years, skills,
+languages, expected_pay, resume_url, location, city_id, created_at)`;
+`job_applications(id, posting_id FK→job_postings, seeker_id FK→users, status, cover_note,
+applied_at, viewed_at, status_changed_at)`. Reuses the existing `cities`, `skills`,
+`notification_logs` and `fcm_devices` models — no new notification or device plumbing.
+
+**No new payment surface in v1.** Monetisation of the job board (paid postings,
+featured listings, contact-unlock) is **deferred** and, when added, reuses the D-08
+money model. v1 ships the free post→apply→hire loop only.
+
+**Phasing (extends D-27):** Archetype G is **Phase 2** (it needs no dispatch engine and
+no Partner Web Portal beyond a simple employer console). It is **designed now** so the
+`users.roles`, `providers.provider_type` and `cities`/`skills` schemas stay
+forward-compatible, but **not built in Phase 1**.
+
+**Customer-facing flow:** see `user_flow.md → F-G`. **Employer/seeker app surface:**
+see `apps/provider_app.md → Mode 6 (Employer)`.
+
+**Supersedes:** the implicit assumption in D-21/D-22 that the catalogue is exhausted by
+service/rental/property/event archetypes. The marketplace also brokers **employment**,
+which is a seventh, non-fulfilment archetype.
 
 ---
 

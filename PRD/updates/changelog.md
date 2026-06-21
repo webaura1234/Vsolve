@@ -5,6 +5,29 @@
 
 ---
 
+## [1.5.0] — June 21, 2026 — Archetype G: Job Marketplace (Jobs & Hiring)
+
+**Gap closed.** A contract category (Annexure A, Category 7 — "Jobs & Hiring", 30+ job
+types) had **no flow** in the PRD: a recruitment board is neither service dispatch nor any
+of archetypes A–F. Added it as a first-class archetype.
+
+**New decision:** **D-28 — Archetype G (Job Marketplace).** Post → apply → shortlist →
+hire. Two status machines (`job_postings`, `job_applications`); new `JOB_SEEKER` user role
++ `EMPLOYER` provider type; Inbox-Pull via the **employer's applicant list** (not
+`provider_requests`, no 30s engine); new models `job_postings` / `job_seeker_profiles` /
+`job_applications` reusing `cities`/`skills`/notifications. Free post→apply→hire loop in
+v1; monetisation deferred. **Phase 2** (designed now, not built in Phase 1).
+
+**Propagated to:** `conventions.md` (D-21 archetype table + row G, D-22 catalog row
+12000–12999, new D-28), `user_flow.md` (new **F-G** flow + posting/application state
+machines + edge cases; Phase-2 preview row), `apps/provider_app.md` (new **Mode 6 —
+Employer**, provider-type table, lead-routing recap, per-type verification).
+
+**Still to do (follow-up):** add the three Archetype-G tables to `data_models.md` and a
+seeker-side jobs surface section to `apps/customer_app.md`.
+
+---
+
 ## [1.4.0] — June 17, 2026 — Phase 1 Scope Lock: Direct Worker Booking Only
 
 **Scope lock.** Phase 1 ships **only the direct booking of workers** (dispatch / Captain

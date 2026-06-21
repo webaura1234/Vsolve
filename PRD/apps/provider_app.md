@@ -25,6 +25,7 @@ only the home experience, the lead mechanic, and the management surface differ.
 | `RENTAL_VENDOR` | Vendor | D | Inbox | **Web portal** + app |
 | `PROPERTY_HOST` | Host | E | Inbox | **Web portal** + app |
 | `EVENT_VENDOR` | Studio | F | Inbox | **Web portal** + app |
+| `EMPLOYER` | Employer | G | Applicant list | **Web portal** + app |
 
 ---
 
@@ -125,6 +126,29 @@ Status: `ENQUIRY → QUOTED → ADVANCE_PAID → IN_PROGRESS → COMPLETED`.
 
 ---
 
+## Mode 6 — Employer (`EMPLOYER`, archetype G — jobs & hiring)
+
+> Recruitment, not service supply. See `conventions.md` D-28 and `user_flow.md` F-G.
+> **Phase 2.** Posting-heavy → **Partner Web Portal is primary**; app for on-the-go review.
+
+**Job Manager (web):** create/edit postings (role, category, location, pay range, job
+type, requirements); each posting is **verified before it goes ACTIVE** (D-28). Pause,
+close, or mark FILLED.
+
+**Applicant List (web + app):** the employer's inbox for archetype G — applications for
+*this employer's postings* land here (not `provider_requests`). Per applicant: profile/CV,
+cover note, status. Actions: **View → Shortlist → Schedule interview → Hire / Reject.**
+Status: `APPLIED → VIEWED → SHORTLISTED → INTERVIEW → HIRED | REJECTED`.
+
+**No earnings tab in v1** — the job board ships as a free post→apply→hire loop;
+monetisation (paid/featured postings) is deferred and reuses D-08 when added.
+
+> **Seeker side:** a job seeker is a `users` role (`JOB_SEEKER`), served inside the
+> **Customer App** (search jobs, build a profile/CV, apply, track applications), not the
+> Provider App. One identity may be both a worker/captain and a seeker (D-05).
+
+---
+
 ## Partner Web Portal (`partner.vsolvehub.com`)
 
 Responsive console for Vendor / Host / Studio types. Modules: Dashboard (requests,
@@ -141,6 +165,7 @@ Calendar/Availability, Earnings & Payouts, Profile & KYC, Support. Same backend 
 | Captain | Push-Dispatch (system picks) | **30 seconds** |
 | Professional | Inbox (picked) / Push (requirement) | hours SLA |
 | Vendor / Host / Studio | Inbox (customer picked their product) | hours SLA |
+| Employer | Applicant list (seekers apply to their posting) | no timer (optional stale-app expiry) |
 
 ---
 
@@ -151,6 +176,7 @@ Calendar/Availability, Earnings & Payouts, Profile & KYC, Support. Same backend 
 | Captain / Professional | Aadhaar + live selfie + optional skill cert |
 | Vendor / Studio | Owner Aadhaar + business proof + inventory/portfolio photos |
 | Host | Owner Aadhaar + property ownership/authorisation proof + property photos |
+| Employer | Aadhaar/PAN + business proof (shop/GST optional) — verified before postings go live |
 
 ---
 
